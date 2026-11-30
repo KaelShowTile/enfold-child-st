@@ -116,9 +116,11 @@ function st_generate_tiles_json() {
             }
 
             // Top-level ACF filterable text fields
-            $design    = isset( $meta['tile_design'][0] ) ? trim( (string) $meta['tile_design'][0] ) : '';
-            $thickness = isset( $meta['tile_thickness'][0] ) ? trim( (string) $meta['tile_thickness'][0] ) : '';
-            $material  = isset( $meta['tile_material'][0] ) ? trim( (string) $meta['tile_material'][0] ) : '';
+            $design      = isset( $meta['tile_design'][0] ) ? trim( (string) $meta['tile_design'][0] ) : '';
+            $thickness   = isset( $meta['tile_thickness'][0] ) ? trim( (string) $meta['tile_thickness'][0] ) : '';
+            $material    = isset( $meta['tile_material'][0] ) ? trim( (string) $meta['tile_material'][0] ) : '';
+            $color       = isset( $meta['tile_color'][0] ) ? trim( (string) $meta['tile_color'][0] ) : '';
+            $application = isset( $meta['tile_application'][0] ) ? trim( (string) $meta['tile_application'][0] ) : '';
 
             // Repeater: tile_finish
             $finish_count = isset( $meta['tile_finish'][0] ) ? intval( $meta['tile_finish'][0] ) : 0;
@@ -193,6 +195,12 @@ function st_generate_tiles_json() {
             if ( $material !== '' ) {
                 $tile_entry['m'] = $material;
             }
+            if ( $color !== '' ) {
+                $tile_entry['col'] = $color;
+            }
+            if ( $application !== '' ) {
+                $tile_entry['app'] = $application;
+            }
             if ( ! empty( $finishes ) ) {
                 $tile_entry['f'] = $finishes;
             }
@@ -255,13 +263,30 @@ add_action( 'st_generate_tiles_json_cron', 'st_generate_tiles_json' );
  * @return string Display label.
  */
 function st_get_tile_filter_group_label( $field_key ) {
+    static $acf_choices = null;
+    if ( $acf_choices === null ) {
+        $acf_choices = array();
+        if ( function_exists( 'acf_get_field' ) ) {
+            $field_obj = acf_get_field( 'field_6b063ff12250d' );
+            if ( is_array( $field_obj ) && ! empty( $field_obj['choices'] ) && is_array( $field_obj['choices'] ) ) {
+                $acf_choices = $field_obj['choices'];
+            }
+        }
+    }
+
+    if ( isset( $acf_choices[ $field_key ] ) && $acf_choices[ $field_key ] !== '' ) {
+        return (string) $acf_choices[ $field_key ];
+    }
+
     $labels = array(
-        'tile_design'    => 'Design',
-        'tile_thickness' => 'Thickness',
-        'tile_material'  => 'Material',
-        'finish_name'    => 'Finish Name',
-        'tile_slip_rate' => 'Slip Rate',
-        'tile_size'      => 'Size',
+        'tile_design'      => 'Design',
+        'tile_thickness'   => 'Thickness',
+        'tile_material'    => 'Material',
+        'tile_color'       => 'Colour',
+        'tile_application' => 'Application',
+        'finish_name'      => 'Finish Name',
+        'tile_slip_rate'   => 'Slip Rate',
+        'tile_size'        => 'Size',
     );
     return isset( $labels[ $field_key ] ) ? $labels[ $field_key ] : ucwords( str_replace( '_', ' ', $field_key ) );
 }

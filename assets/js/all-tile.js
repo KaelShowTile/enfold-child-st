@@ -158,7 +158,9 @@ jQuery(document).ready(function($) {
                 f: finishes,
                 _d: normalizeText(tile.d || ''),
                 _th: normalizeText(tile.th || ''),
-                _m: normalizeText(tile.m || '')
+                _m: normalizeText(tile.m || ''),
+                _col: normalizeText(tile.col || ''),
+                _app: normalizeText(tile.app || '')
             };
         });
     }
@@ -243,6 +245,12 @@ jQuery(document).ready(function($) {
             return false;
         }
         if (activeByField.tile_material && !matchesOptionGroup(tile._m, activeByField.tile_material)) {
+            return false;
+        }
+        if (activeByField.tile_color && !matchesOptionGroup(tile._col, activeByField.tile_color)) {
+            return false;
+        }
+        if (activeByField.tile_application && !matchesOptionGroup(tile._app, activeByField.tile_application)) {
             return false;
         }
 
