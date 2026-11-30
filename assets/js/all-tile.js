@@ -162,6 +162,8 @@ jQuery(document).ready(function($) {
                 _col: normalizeText(tile.col || ''),
                 _app: normalizeText(tile.app || '')
             };
+        }).sort(function(a, b) {
+            return a.t.localeCompare(b.t, undefined, { sensitivity: 'base', numeric: true });
         });
     }
 

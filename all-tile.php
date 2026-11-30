@@ -52,7 +52,7 @@ if (!function_exists('st_render_all_tiles_filters_html')) {
                     . ' data-option-key="' . esc_attr($opt['key']) . '"'
                     . ' data-field="' . esc_attr($opt['field']) . '"'
                     . ' data-option-name="' . esc_attr($opt['name']) . '">'
-                    . '&nbsp;&nbsp;' . esc_html($opt['name'])
+                    . esc_html($opt['name'])
                     . '</span><br>';
             }
             echo '</div>';
