@@ -106,7 +106,7 @@ if (!function_exists('st_render_all_tiles_filters_html')) {
             <div
                 class="flex_column av_three_fourth avia-builder-el-2 el_after_av_one_fourth avia-builder-el-last flex_column_div">
                 <div class="collection-tiles-container all-tiles-list-container">
-                    <div class="all-tiles-status-bar" id="all-tiles-status"></div>
+                    <div class="all-tiles-status-bar" id="all-tiles-status" style="display: none;"></div>
                     <div class="collection-tiles-list all-tiles-list" id="all-tiles-list">
                         <div class="all-tiles-loading-message">Loading tiles...</div>
                     </div>

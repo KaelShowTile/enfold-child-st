@@ -1,20 +1,22 @@
 <?php
 //Child theme setting
-add_action( 'wp_enqueue_scripts', 'enqueue_child_theme_styles', PHP_INT_MAX);
-function enqueue_child_theme_styles(){
-  	wp_enqueue_style( 'parent-style', get_template_directory_uri().'/style.css' );
+add_action('wp_enqueue_scripts', 'enqueue_child_theme_styles', PHP_INT_MAX);
+function enqueue_child_theme_styles()
+{
+    wp_enqueue_style('parent-style', get_template_directory_uri() . '/style.css');
 }
 
 //redirect 404 link caused by spam & paramaters
-add_action( 'template_redirect', 'wc_redirect_404_with_params' );
-function wc_redirect_404_with_params() {
-    if ( is_404() && ! empty( $_SERVER['QUERY_STRING'] ) ) {
-        $shop_url = wc_get_page_permalink( 'shop' );
-        
-        if ( ! $shop_url ) {
+add_action('template_redirect', 'wc_redirect_404_with_params');
+function wc_redirect_404_with_params()
+{
+    if (is_404() && !empty($_SERVER['QUERY_STRING'])) {
+        $shop_url = wc_get_page_permalink('shop');
+
+        if (!$shop_url) {
             $shop_url = home_url();
         }
-        wp_safe_redirect( $shop_url, 301 );
+        wp_safe_redirect($shop_url, 301);
         exit;
     }
 }
@@ -32,40 +34,45 @@ require_once get_stylesheet_directory() . '/api-update-prices.php';
 require_once get_stylesheet_directory() . '/all-tile-feed.php';
 
 // Enqueue backend styles
-add_action( 'admin_enqueue_scripts', 'enqueue_backend_styles' );
-function enqueue_backend_styles() {
-    wp_enqueue_style( 'st-backend-style', get_stylesheet_directory_uri() . '/assets/css/st_backend_style.css' );
+add_action('admin_enqueue_scripts', 'enqueue_backend_styles');
+function enqueue_backend_styles()
+{
+    wp_enqueue_style('st-backend-style', get_stylesheet_directory_uri() . '/assets/css/st_backend_style.css');
 }
 
 // Enqueue boostrap scripts and styles
-add_action( 'wp_enqueue_scripts', 'enqueue_boostrap_scripts' );
-function enqueue_boostrap_scripts() {
-    wp_enqueue_style( 'boostrap-css', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css' );
-    wp_enqueue_script( 'boostrap-js', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js', true );
+add_action('wp_enqueue_scripts', 'enqueue_boostrap_scripts');
+function enqueue_boostrap_scripts()
+{
+    wp_enqueue_style('boostrap-css', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css');
+    wp_enqueue_script('boostrap-js', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js', true);
 }
 
 // Enqueue Swiper scripts and styles
-add_action( 'wp_enqueue_scripts', 'enqueue_swiper_scripts' );
-function enqueue_swiper_scripts() {
-    wp_enqueue_style( 'swiper-css', 'https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css' );
-    wp_enqueue_script( 'swiper-js', 'https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js', array(), '12.0.0', true );
+add_action('wp_enqueue_scripts', 'enqueue_swiper_scripts');
+function enqueue_swiper_scripts()
+{
+    wp_enqueue_style('swiper-css', 'https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css');
+    wp_enqueue_script('swiper-js', 'https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js', array(), '12.0.0', true);
     // Swiper init
-    wp_enqueue_script( 'single-tile-js', get_stylesheet_directory_uri() . '/assets/js/single-tile.js', array('swiper-js'), '1.0.0', true );
+    wp_enqueue_script('single-tile-js', get_stylesheet_directory_uri() . '/assets/js/single-tile.js', array('swiper-js'), '1.0.0', true);
 }
 
 // Enqueue archive collection category JS
-add_action( 'wp_enqueue_scripts', 'enqueue_archive_collection_scripts' );
-function enqueue_archive_collection_scripts() {
-    if ( is_tax( 'product_category' ) ) {
-        wp_enqueue_script( 'archive-collection-category-js', get_stylesheet_directory_uri() . '/assets/js/archive-collection-category.js', array('jquery'), '1.0.0', true );
-        wp_localize_script( 'archive-collection-category-js', 'ajax_object', array( 'ajax_url' => admin_url( 'admin-ajax.php' ) ) );
+add_action('wp_enqueue_scripts', 'enqueue_archive_collection_scripts');
+function enqueue_archive_collection_scripts()
+{
+    if (is_tax('product_category')) {
+        wp_enqueue_script('archive-collection-category-js', get_stylesheet_directory_uri() . '/assets/js/archive-collection-category.js', array('jquery'), '1.0.0', true);
+        wp_localize_script('archive-collection-category-js', 'ajax_object', array('ajax_url' => admin_url('admin-ajax.php')));
     }
 }
 
 // AJAX handler for load more collection
 add_action('wp_ajax_load_more_collections', 'load_more_collections');
 add_action('wp_ajax_nopriv_load_more_collections', 'load_more_collections');
-function load_more_collections() {
+function load_more_collections()
+{
     $offset = intval($_POST['offset']);
     $limit = intval($_POST['limit']) ?: 12;
     $term_ids = isset($_POST['term_ids']) ? $_POST['term_ids'] : null;
@@ -84,7 +91,8 @@ function load_more_collections() {
 // AJAX handler for load more project
 add_action('wp_ajax_load_more_projects', 'load_more_projects');
 add_action('wp_ajax_nopriv_load_more_projects', 'load_more_projects');
-function load_more_projects() {
+function load_more_projects()
+{
     $offset = intval($_POST['offset']);
     $limit = intval($_POST['limit']) ?: 12;
     $term_ids = isset($_POST['term_ids']) ? $_POST['term_ids'] : null;
@@ -103,7 +111,8 @@ function load_more_projects() {
 // AJAX handler for house tour
 add_action('wp_ajax_load_more_house_tour', 'load_more_house_tour');
 add_action('wp_ajax_nopriv_load_more_house_tour', 'load_more_house_tour');
-function load_more_house_tour() {
+function load_more_house_tour()
+{
     $offset = intval($_POST['offset']);
     $limit = intval($_POST['limit']) ?: 12;
 
@@ -114,7 +123,8 @@ function load_more_house_tour() {
 //update project category by ACF field(project_type)
 add_action('acf/save_post', 'sync_project_type_to_taxonomy', 20);
 
-function sync_project_type_to_taxonomy($post_id) {
+function sync_project_type_to_taxonomy($post_id)
+{
     // 1. Get the post type to ensure we only run this on Projects
     $post_type = get_post_type($post_id);
     if ($post_type !== 'project') {
@@ -136,74 +146,81 @@ function sync_project_type_to_taxonomy($post_id) {
 }
 
 // Enqueue all collection scripts
-add_action( 'wp_enqueue_scripts', 'enqueue_all_collection_scripts' );
-function enqueue_all_collection_scripts() {
-    if ( is_page_template( 'all-collection.php' ) ) {
-        wp_enqueue_script( 'all-collection-js', get_stylesheet_directory_uri() . '/assets/js/all-collection.js', array('jquery'), '1.0.0', true );
+add_action('wp_enqueue_scripts', 'enqueue_all_collection_scripts');
+function enqueue_all_collection_scripts()
+{
+    if (is_page_template('all-collection.php')) {
+        wp_enqueue_script('all-collection-js', get_stylesheet_directory_uri() . '/assets/js/all-collection.js', array('jquery'), '1.0.0', true);
         $upload_dir = site_url() . '/wp-content/uploads';
-        wp_localize_script( 'all-collection-js', 'collection_data', array(
+        wp_localize_script('all-collection-js', 'collection_data', array(
             'xml_url' => $upload_dir . '/collections.xml'
-        ) );
+        ));
     }
 }
 
 // Enqueue load more scripts
-add_action( 'wp_enqueue_scripts', 'enqueue_load_more_scripts' );
-function enqueue_load_more_scripts() {
+add_action('wp_enqueue_scripts', 'enqueue_load_more_scripts');
+function enqueue_load_more_scripts()
+{
     // Load on taxonomy pages or all-collection page
-    if ( is_tax( 'product_category' ) || is_page_template( 'all-collection.php' ) ) {
-        wp_enqueue_script( 'load-more-items-js', get_stylesheet_directory_uri() . '/assets/js/load-more-items.js', array('jquery'), '1.0.0', true );
-        wp_localize_script( 'load-more-items-js', 'st_ajax_object', array(
-            'ajax_url' => admin_url( 'admin-ajax.php' ),
-        ) );
+    if (is_tax('product_category') || is_page_template('all-collection.php')) {
+        wp_enqueue_script('load-more-items-js', get_stylesheet_directory_uri() . '/assets/js/load-more-items.js', array('jquery'), '1.0.0', true);
+        wp_localize_script('load-more-items-js', 'st_ajax_object', array(
+            'ajax_url' => admin_url('admin-ajax.php'),
+        ));
     }
 }
 
-add_action( 'wp_enqueue_scripts', 'enqueue_load_more_project_scripts' );
-function enqueue_load_more_project_scripts() {
+add_action('wp_enqueue_scripts', 'enqueue_load_more_project_scripts');
+function enqueue_load_more_project_scripts()
+{
     // Load on taxonomy pages or all-collection page
-    if ( is_tax( 'project-category' ) || is_page_template( 'all-project.php' ) ) {
-        wp_enqueue_script( 'load-more-project-js', get_stylesheet_directory_uri() . '/assets/js/load-more-project.js', array('jquery'), '1.0.0', true );
-        wp_localize_script( 'load-more-project-js', 'st_ajax_object', array(
-            'ajax_url' => admin_url( 'admin-ajax.php' ),
-        ) );
+    if (is_tax('project-category') || is_page_template('all-project.php')) {
+        wp_enqueue_script('load-more-project-js', get_stylesheet_directory_uri() . '/assets/js/load-more-project.js', array('jquery'), '1.0.0', true);
+        wp_localize_script('load-more-project-js', 'st_ajax_object', array(
+            'ajax_url' => admin_url('admin-ajax.php'),
+        ));
     }
 }
 
-add_action( 'wp_enqueue_scripts', 'enqueue_load_more_house_tour_scripts' );
-function enqueue_load_more_house_tour_scripts() {
-    if ( is_page_template( 'all-house-tour.php' ) ) {
-        wp_enqueue_script( 'load-more-house-tour-js', get_stylesheet_directory_uri() . '/assets/js/load-more-house-tour.js', array('jquery'), '1.0.0', true );
-        wp_localize_script( 'load-more-house-tour-js', 'st_ajax_object', array(
-            'ajax_url' => admin_url( 'admin-ajax.php' ),
-        ) );
+add_action('wp_enqueue_scripts', 'enqueue_load_more_house_tour_scripts');
+function enqueue_load_more_house_tour_scripts()
+{
+    if (is_page_template('all-house-tour.php')) {
+        wp_enqueue_script('load-more-house-tour-js', get_stylesheet_directory_uri() . '/assets/js/load-more-house-tour.js', array('jquery'), '1.0.0', true);
+        wp_localize_script('load-more-house-tour-js', 'st_ajax_object', array(
+            'ajax_url' => admin_url('admin-ajax.php'),
+        ));
     }
 }
 
 // Enqueue submit tile scripts
-add_action( 'wp_enqueue_scripts', 'enqueue_submit_tile_scripts' );
-function enqueue_submit_tile_scripts() {
+add_action('wp_enqueue_scripts', 'enqueue_submit_tile_scripts');
+function enqueue_submit_tile_scripts()
+{
     // Load on submit-tile page
-    if ( is_page_template( 'submit-tile.php' ) ) {
-        wp_enqueue_script( 'submit-tile-js', get_stylesheet_directory_uri() . '/assets/js/submit-tile.js', array('jquery'), '1.0.0', true );
-        wp_localize_script( 'submit-tile-js', 'st_ajax_object', array( 'ajax_url' => admin_url( 'admin-ajax.php' ) ) );
+    if (is_page_template('submit-tile.php')) {
+        wp_enqueue_script('submit-tile-js', get_stylesheet_directory_uri() . '/assets/js/submit-tile.js', array('jquery'), '1.0.0', true);
+        wp_localize_script('submit-tile-js', 'st_ajax_object', array('ajax_url' => admin_url('admin-ajax.php')));
     }
 }
 
 // Enqueue idea basket scripts
-add_action( 'wp_enqueue_scripts', 'enqueue_idea_basket_scripts' );
-function enqueue_idea_basket_scripts() {
+add_action('wp_enqueue_scripts', 'enqueue_idea_basket_scripts');
+function enqueue_idea_basket_scripts()
+{
     // Load on idea-basket page
-    if ( is_page_template( 'idea-basket.php' ) ) {
-        wp_enqueue_script( 'idea-basket-js', get_stylesheet_directory_uri() . '/assets/js/idea-basket.js', array('jquery'), '1.0.0', true );
+    if (is_page_template('idea-basket.php')) {
+        wp_enqueue_script('idea-basket-js', get_stylesheet_directory_uri() . '/assets/js/idea-basket.js', array('jquery'), '1.0.0', true);
     }
 }
 
 // Sets compression quality for both GD and ImageMagick engines
-add_filter('wp_editor_set_quality', function($quality) { return 60; });
+add_filter('wp_editor_set_quality', function ($quality) {
+    return 60; });
 
 // Specifically targeting ImageMagick for more aggressive stripping of metadata
-add_filter('wp_image_editor_before_save', function($editor) {
+add_filter('wp_image_editor_before_save', function ($editor) {
     if (method_exists($editor, 'set_quality')) {
         $editor->set_quality(60);
     }
@@ -215,23 +232,25 @@ add_filter('wp_image_editor_before_save', function($editor) {
 }, 10);
 
 // Add custom image size
-add_theme_support( 'post-thumbnails' );
-add_image_size( 'project-vertical', 320, 480, true );
+add_theme_support('post-thumbnails');
+add_image_size('project-vertical', 320, 480, true);
 
 // Fix: Removed the leading space in 'add_custom_size'
-add_filter( 'image_size_names_choose', 'add_custom_size' ); 
-function add_custom_size( $sizes ) {
-    return array_merge( $sizes, array(
-        'project-vertical' => __( 'Project Vertical' ),
-    ) );
+add_filter('image_size_names_choose', 'add_custom_size');
+function add_custom_size($sizes)
+{
+    return array_merge($sizes, array(
+        'project-vertical' => __('Project Vertical'),
+    ));
 }
 
 // hard crop medium and large image size
-update_option( 'medium_crop', 1 ); 
-update_option( 'large_crop', 1 );
+update_option('medium_crop', 1);
+update_option('large_crop', 1);
 
 // limit output content length
-function stCutText($text) {
+function stCutText($text)
+{
     $maxLength = 140;
 
     // Check if text is already within limit
@@ -253,20 +272,21 @@ function stCutText($text) {
 }
 
 // Function to get collections HTML
-function get_collections_html($offset = 0, $limit = 12, $term_ids = null, $load_more = false, $container_class = 'collection-list-container fliter-collection', $button_class = 'load-more-filtered-btn') {
+function get_collections_html($offset = 0, $limit = 12, $term_ids = null, $load_more = false, $container_class = 'collection-list-container fliter-collection', $button_class = 'load-more-filtered-btn')
+{
     $args = array(
         'post_type' => 'product',
         'posts_per_page' => $limit,
         'offset' => $offset,
     );
-    
+
     if (is_tax('product_category')) {
         $term = get_queried_object();
         $args['tax_query'] = array(
             array(
                 'taxonomy' => 'product_category',
-                'field'    => 'term_id',
-                'terms'    => $term->term_id,
+                'field' => 'term_id',
+                'terms' => $term->term_id,
             ),
         );
     } elseif ($term_ids !== null && !empty($term_ids)) {
@@ -274,8 +294,8 @@ function get_collections_html($offset = 0, $limit = 12, $term_ids = null, $load_
         $args['tax_query'] = array(
             array(
                 'taxonomy' => 'product_category',
-                'field'    => 'term_id',
-                'terms'    => $terms,
+                'field' => 'term_id',
+                'terms' => $terms,
             ),
         );
     }
@@ -295,27 +315,27 @@ function get_collections_html($offset = 0, $limit = 12, $term_ids = null, $load_
             $collection_thumb_thumb = get_stylesheet_directory_uri() . '/assets/img/ST-photo-coming-soon-80x80.webp';
 
             //if has thumbnail
-            if(get_the_post_thumbnail($collection_id)){
+            if (get_the_post_thumbnail($collection_id)) {
                 $collection_thumb_preview = get_the_post_thumbnail($collection_id, 'medium');
                 $collection_thumb_thumb = get_the_post_thumbnail($collection_id, 'thumbnail');
             }
 
             $slider_image_no = 0;
             $slider_thumb_no = 0;
-            
+
             //output html
             $html .= '<div class="collection-card">';
             $html .= '<div class="collection-inner-slider">';
 
             //get thumbnail images from each tiles
             $collection_tiles = get_field('tiles_in_collection', $collection_id);
-            if($collection_tiles){ 
+            if ($collection_tiles) {
                 $html .= '<div class="swiper collection-inner-slider-preview">';
                 $html .= '<div class="swiper-wrapper">';
                 $html .= '<div class="swiper-slide"><a href="' . esc_url($link) . '">' . $collection_thumb_preview . '</a></div>';
-		        foreach($collection_tiles as $tile){
+                foreach ($collection_tiles as $tile) {
                     $slider_image_no = $slider_image_no + 1;
-                    if($slider_image_no < 6){
+                    if ($slider_image_no < 6) {
                         $preview = get_the_post_thumbnail($tile, 'medium');
                         $html .= '<div class="swiper-slide"><a href="' . esc_url($link) . '">' . $preview . '</a></div>';
                     }
@@ -326,13 +346,13 @@ function get_collections_html($offset = 0, $limit = 12, $term_ids = null, $load_
                 $html .= '<div class="swiper collection-inner-slider-thumb">';
                 $html .= '<div class="swiper-wrapper">';
                 $html .= '<div class="swiper-slide slider-thumbnail">' . $collection_thumb_thumb . '</div>';
-                foreach($collection_tiles as $tile){
+                foreach ($collection_tiles as $tile) {
                     $slider_thumb_no = $slider_thumb_no + 1;
-                    if($slider_thumb_no < 6){
+                    if ($slider_thumb_no < 6) {
                         $thumbnail = get_the_post_thumbnail($tile, 'thumbnail');
                         $alt_text = get_the_title($tile);
                         $html .= '<div class="swiper-slide slider-thumbnail">' . $thumbnail . '</div>';
-                    } 
+                    }
                 }
                 $html .= '</div>';
                 $html .= '</div>';
@@ -373,27 +393,28 @@ function get_collections_html($offset = 0, $limit = 12, $term_ids = null, $load_
         }
     }
 
-    if($offset == 0){
+    if ($offset == 0) {
         $html = '<div class="' . esc_attr($container_class) . '">' . $html . '</div>';
     }
-    
+
     return $html;
 }
 
-function get_project_html($offset = 0, $limit = 12, $term_ids = null, $load_more = false, $container_class = 'project-list-container no-fliter') {
+function get_project_html($offset = 0, $limit = 12, $term_ids = null, $load_more = false, $container_class = 'project-list-container no-fliter')
+{
     $args = array(
         'post_type' => 'project',
         'posts_per_page' => $limit,
         'offset' => $offset,
     );
-    
+
     if (is_tax('project-category')) {
         $term = get_queried_object();
         $args['tax_query'] = array(
             array(
                 'taxonomy' => 'project-category',
-                'field'    => 'term_id',
-                'terms'    => $term->term_id,
+                'field' => 'term_id',
+                'terms' => $term->term_id,
             ),
         );
     } elseif ($term_ids !== null && !empty($term_ids)) {
@@ -401,14 +422,14 @@ function get_project_html($offset = 0, $limit = 12, $term_ids = null, $load_more
         $args['tax_query'] = array(
             array(
                 'taxonomy' => 'project-category',
-                'field'    => 'term_id',
-                'terms'    => $terms,
+                'field' => 'term_id',
+                'terms' => $terms,
             ),
         );
     }
     // If term_ids is null and not on tax page, load all projects
     $query = new WP_Query($args);
-    
+
     $html = '';
     if ($query->have_posts()) {
         while ($query->have_posts()) {
@@ -416,9 +437,9 @@ function get_project_html($offset = 0, $limit = 12, $term_ids = null, $load_more
             $title = get_the_title();
             $link = get_permalink();
             $project_id = get_the_ID();
-            $project_thumb =  get_the_post_thumbnail($project_id, 'project-vertical' );
+            $project_thumb = get_the_post_thumbnail($project_id, 'project-vertical');
             $project_type_raw = get_field('project_type', $project_id); // This can return a string or an array.
-            
+
             if (is_array($project_type_raw)) {
                 $project_type = implode(', ', $project_type_raw);
             } else {
@@ -462,32 +483,33 @@ function get_project_html($offset = 0, $limit = 12, $term_ids = null, $load_more
         }
     }
 
-    if($offset == 0){
+    if ($offset == 0) {
         $html = '<div class="' . esc_attr($container_class) . '">' . $html . '</div>';
     }
-    
+
     return $html;
 }
 
-function get_house_tour_html($offset = 0, $limit = 12, $load_more = false, $container_class = 'house_tour-list-container no-fliter') {
+function get_house_tour_html($offset = 0, $limit = 12, $load_more = false, $container_class = 'house_tour-list-container no-fliter')
+{
     $args = array(
         'post_type' => 'house_tour',
         'posts_per_page' => $limit,
         'offset' => $offset,
     );
-    
+
     // If term_ids is null and not on tax page, load all projects
     $query = new WP_Query($args);
-    
+
     $html = '';
     if ($query->have_posts()) {
         while ($query->have_posts()) {
             $query->the_post();
             $title = get_the_title();
             $house_tour_id = get_the_ID();
-            $house_tour_thumb =  get_the_post_thumbnail($project_id, 'portfolio' );
+            $house_tour_thumb = get_the_post_thumbnail($project_id, 'portfolio');
             $house_tour_url = get_field('hour_tour_url', $project_id); // This can return a string or an array.
-            
+
             //output html
             $html .= '<div class="single-house-tour-card">';
             $html .= '<a href="' . $house_tour_url . '" target="_blank">' . $house_tour_thumb . '</a>';
@@ -516,15 +538,16 @@ function get_house_tour_html($offset = 0, $limit = 12, $load_more = false, $cont
         }
     }
 
-    if($offset == 0){
+    if ($offset == 0) {
         $html = '<div class="' . esc_attr($container_class) . '">' . $html . '</div>';
     }
-    
+
     return $html;
 }
 
 // Function to get total collections count
-function get_total_collections() {
+function get_total_collections()
+{
     $term = get_queried_object();
     $args = array(
         'post_type' => 'product',
@@ -532,8 +555,8 @@ function get_total_collections() {
         'tax_query' => array(
             array(
                 'taxonomy' => 'product_category',
-                'field'    => 'term_id',
-                'terms'    => $term->term_id,
+                'field' => 'term_id',
+                'terms' => $term->term_id,
             ),
         ),
     );
@@ -542,7 +565,8 @@ function get_total_collections() {
 }
 
 // Function to generate collections XML
-function generate_collections_xml() {
+function generate_collections_xml()
+{
     $upload_dir = wp_upload_dir();
     $xml_file = $upload_dir['basedir'] . '/collections.xml';
 
@@ -583,7 +607,7 @@ function generate_collections_xml() {
                 }
                 $collection->appendChild($categories);
             }
-            
+
             // Images
             $images = $dom->createElement('images');
             $collection->appendChild($images);
@@ -639,13 +663,14 @@ if (!wp_next_scheduled('generate_collections_xml')) {
 add_action('generate_collections_xml', 'generate_collections_xml');
 
 //generate tag cloud
-function display_terms_hierarchically( $terms, $parent_id = 0, $level = 0 ) {
+function display_terms_hierarchically($terms, $parent_id = 0, $level = 0)
+{
     $current_level_terms = array();
     $other_terms = array();
 
-    foreach ( $terms as $term ) {
-        if ( $term->parent == $parent_id ) {
-            if ( $term->name === 'Other' ) {
+    foreach ($terms as $term) {
+        if ($term->parent == $parent_id) {
+            if ($term->name === 'Other') {
                 $other_terms[] = $term;
             } else {
                 $current_level_terms[] = $term;
@@ -655,41 +680,41 @@ function display_terms_hierarchically( $terms, $parent_id = 0, $level = 0 ) {
 
     $current_level_terms = array_merge($current_level_terms, $other_terms);
 
-    foreach ( $current_level_terms as $term ) {
-            $has_children = false;
-            $otherItem = '';
-            foreach ( $terms as $child_term ) {
-                if ( $child_term->parent == $term->term_id ) {
-                    $has_children = true;
-                    break;
-                }
+    foreach ($current_level_terms as $term) {
+        $has_children = false;
+        $otherItem = '';
+        foreach ($terms as $child_term) {
+            if ($child_term->parent == $term->term_id) {
+                $has_children = true;
+                break;
             }
-            $classes = 'category-item';
-            if ( $level > 0 ) {
-                $classes .= ' child-category';
-                $collection_category_ids[] = $term->term_id;
-            }
-            if ( $level == 1 && $has_children) {
-                // Output accordion
-                echo '<div class="accordion" id="collection-category-fliter-accordion">';
-                echo '<div class="accordion-item">';
+        }
+        $classes = 'category-item';
+        if ($level > 0) {
+            $classes .= ' child-category';
+            $collection_category_ids[] = $term->term_id;
+        }
+        if ($level == 1 && $has_children) {
+            // Output accordion
+            echo '<div class="accordion" id="collection-category-fliter-accordion">';
+            echo '<div class="accordion-item">';
 
-                echo '<span class="accordion-header">';
-                echo '<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-'. $term->term_id .'" aria-expanded="true" aria-controls="collapse-'. $term->term_id .'">' .str_repeat( '', $level ) . esc_html( $term->name ) . '</button>';
-                echo '</span>';
+            echo '<span class="accordion-header">';
+            echo '<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-' . $term->term_id . '" aria-expanded="true" aria-controls="collapse-' . $term->term_id . '">' . str_repeat('', $level) . esc_html($term->name) . '</button>';
+            echo '</span>';
 
-                echo '<div id="collapse-'. $term->term_id .'"" class="accordion-collapse collapse" data-bs-parent="#collection-category-fliter-accordion">';
-                echo '<div class="accordion-body">';
-                display_terms_hierarchically( $terms, $term->term_id, $level + 1 );
-                echo '</div>';
-                echo '</div>';
+            echo '<div id="collapse-' . $term->term_id . '"" class="accordion-collapse collapse" data-bs-parent="#collection-category-fliter-accordion">';
+            echo '<div class="accordion-body">';
+            display_terms_hierarchically($terms, $term->term_id, $level + 1);
+            echo '</div>';
+            echo '</div>';
 
-                echo '</div>';
-                echo '</div>';            
-            } else {
-                echo '<span class="' . $classes . '" data-term-id="' . $term->term_id . '" data-level="' . $level . '" data-term-name="' . esc_html( $term->name ) . '">' . str_repeat( '&nbsp;&nbsp;', $level ) . esc_html( $term->name ) . '</span><br>';
-                display_terms_hierarchically( $terms, $term->term_id, $level + 1 );
-            }
+            echo '</div>';
+            echo '</div>';
+        } else {
+            echo '<span class="' . $classes . '" data-term-id="' . $term->term_id . '" data-level="' . $level . '" data-term-name="' . esc_html($term->name) . '">' . str_repeat('&nbsp;&nbsp;', $level) . esc_html($term->name) . '</span><br>';
+            display_terms_hierarchically($terms, $term->term_id, $level + 1);
+        }
     }
 }
 
@@ -700,7 +725,8 @@ $old_related_tiles = array();
 
 // Hook to store old related_tile values before ACF saves
 add_action('acf/pre_save_post', 'store_old_related_tiles', 10, 1);
-function store_old_related_tiles($post_id) {
+function store_old_related_tiles($post_id)
+{
     if (get_post_type($post_id) !== 'project') {
         return;
     }
@@ -710,7 +736,8 @@ function store_old_related_tiles($post_id) {
 
 // Hook to update related_project meta on tiles after ACF saves
 add_action('acf/save_post', 'update_tile_related_projects', 20, 1); // priority 20 to run after ACF saves
-function update_tile_related_projects($post_id) {
+function update_tile_related_projects($post_id)
+{
     if (get_post_type($post_id) !== 'project') {
         return;
     }
@@ -720,8 +747,10 @@ function update_tile_related_projects($post_id) {
     $old_related_tiles_list = isset($old_related_tiles[$post_id]) ? $old_related_tiles[$post_id] : array();
 
     // Ensure they are arrays
-    if (!is_array($new_related_tiles)) $new_related_tiles = array();
-    if (!is_array($old_related_tiles_list)) $old_related_tiles_list = array();
+    if (!is_array($new_related_tiles))
+        $new_related_tiles = array();
+    if (!is_array($old_related_tiles_list))
+        $old_related_tiles_list = array();
 
     // Find added and removed tiles
     $added_tiles = array_diff($new_related_tiles, $old_related_tiles_list);
@@ -730,7 +759,8 @@ function update_tile_related_projects($post_id) {
     // Add project to added tiles
     foreach ($added_tiles as $tile_id) {
         $current_projects = get_post_meta($tile_id, 'related_project', true);
-        if (!is_array($current_projects)) $current_projects = array();
+        if (!is_array($current_projects))
+            $current_projects = array();
         if (!in_array($post_id, $current_projects)) {
             $current_projects[] = $post_id;
             update_post_meta($tile_id, 'related_project', $current_projects);
@@ -740,7 +770,8 @@ function update_tile_related_projects($post_id) {
     // Remove project from removed tiles
     foreach ($removed_tiles as $tile_id) {
         $current_projects = get_post_meta($tile_id, 'related_project', true);
-        if (!is_array($current_projects)) $current_projects = array();
+        if (!is_array($current_projects))
+            $current_projects = array();
         if (($key = array_search($post_id, $current_projects)) !== false) {
             unset($current_projects[$key]);
             update_post_meta($tile_id, 'related_project', array_values($current_projects)); // reindex
@@ -751,10 +782,11 @@ function update_tile_related_projects($post_id) {
     unset($old_related_tiles[$post_id]);
 }
 
-function av_breadcrumbs_shortcode( $atts ) {
-	return Avia_Breadcrumb_Trail()->get_trail( array( 'separator' => '/', 'richsnippet' => true, 'trail_end' => '' ) );
+function av_breadcrumbs_shortcode($atts)
+{
+    return Avia_Breadcrumb_Trail()->get_trail(array('separator' => '/', 'richsnippet' => true, 'trail_end' => ''));
 }
-add_shortcode( 'av_breadcrumbs', 'av_breadcrumbs_shortcode' );
+add_shortcode('av_breadcrumbs', 'av_breadcrumbs_shortcode');
 
 /**
  * Shortcode to display collections by calling get_collections_html()
@@ -775,80 +807,81 @@ add_shortcode( 'av_breadcrumbs', 'av_breadcrumbs_shortcode' );
  * [collections term_ids="12,15" limit="8"]
  * [collections limit="8" load_more="true" button_class="load-more-btn"]
  */
-function get_collections_shortcode( $atts ) {
+function get_collections_shortcode($atts)
+{
     $atts = shortcode_atts(
         array(
-            'offset'          => 0,
-            'limit'           => 12,
-            'term_ids'        => null,
-            'load_more'       => false,
+            'offset' => 0,
+            'limit' => 12,
+            'term_ids' => null,
+            'load_more' => false,
             'container_class' => 'collection-list-container fliter-collection',
-            'button_class'    => '',
+            'button_class' => '',
         ),
         $atts,
         'get_collections'
     );
 
-    $offset = intval( $atts['offset'] );
-    $limit  = intval( $atts['limit'] );
-    if ( $limit === 0 ) {
+    $offset = intval($atts['offset']);
+    $limit = intval($atts['limit']);
+    if ($limit === 0) {
         $limit = 12;
     }
 
     // Process term_ids (support comma-separated IDs or slugs, converting to array of int)
     $term_ids = null;
-    if ( ! empty( $atts['term_ids'] ) ) {
-        $raw_ids = array_map( 'trim', explode( ',', (string) $atts['term_ids'] ) );
+    if (!empty($atts['term_ids'])) {
+        $raw_ids = array_map('trim', explode(',', (string) $atts['term_ids']));
         $parsed_ids = array();
-        foreach ( $raw_ids as $item ) {
-            if ( $item === '' ) {
+        foreach ($raw_ids as $item) {
+            if ($item === '') {
                 continue;
             }
-            if ( is_numeric( $item ) ) {
-                $parsed_ids[] = intval( $item );
+            if (is_numeric($item)) {
+                $parsed_ids[] = intval($item);
             } else {
-                $term_obj = get_term_by( 'slug', $item, 'product_category' );
-                if ( ! $term_obj ) {
-                    $term_obj = get_term_by( 'name', $item, 'product_category' );
+                $term_obj = get_term_by('slug', $item, 'product_category');
+                if (!$term_obj) {
+                    $term_obj = get_term_by('name', $item, 'product_category');
                 }
-                if ( $term_obj && ! is_wp_error( $term_obj ) ) {
-                    $parsed_ids[] = intval( $term_obj->term_id );
+                if ($term_obj && !is_wp_error($term_obj)) {
+                    $parsed_ids[] = intval($term_obj->term_id);
                 }
             }
         }
-        if ( ! empty( $parsed_ids ) ) {
+        if (!empty($parsed_ids)) {
             $term_ids = $parsed_ids;
         }
     }
 
     // Handle boolean for load_more
-    $load_more = filter_var( $atts['load_more'], FILTER_VALIDATE_BOOLEAN );
+    $load_more = filter_var($atts['load_more'], FILTER_VALIDATE_BOOLEAN);
 
     // Container class
-    $container_class = ! empty( $atts['container_class'] ) ? sanitize_text_field( $atts['container_class'] ) : 'collection-list-container fliter-collection';
+    $container_class = !empty($atts['container_class']) ? sanitize_text_field($atts['container_class']) : 'collection-list-container fliter-collection';
 
     // Button class
-    if ( ! empty( $atts['button_class'] ) ) {
-        $button_class = sanitize_text_field( $atts['button_class'] );
+    if (!empty($atts['button_class'])) {
+        $button_class = sanitize_text_field($atts['button_class']);
     } else {
         $button_class = $load_more ? 'load-more-filtered-btn load-more-btn' : 'load-more-filtered-btn';
     }
 
     // Enqueue load-more script if load_more is enabled
-    if ( $load_more ) {
-        if ( ! wp_script_is( 'load-more-items-js', 'enqueued' ) ) {
-            wp_enqueue_script( 'load-more-items-js', get_stylesheet_directory_uri() . '/assets/js/load-more-items.js', array( 'jquery' ), '1.0.0', true );
-            wp_localize_script( 'load-more-items-js', 'st_ajax_object', array(
-                'ajax_url' => admin_url( 'admin-ajax.php' ),
-            ) );
+    if ($load_more) {
+        if (!wp_script_is('load-more-items-js', 'enqueued')) {
+            wp_enqueue_script('load-more-items-js', get_stylesheet_directory_uri() . '/assets/js/load-more-items.js', array('jquery'), '1.0.0', true);
+            wp_localize_script('load-more-items-js', 'st_ajax_object', array(
+                'ajax_url' => admin_url('admin-ajax.php'),
+            ));
         }
     }
 
     // Call existing get_collections_html() without modifying it
-    return get_collections_html( $offset, $limit, $term_ids, $load_more, $container_class, $button_class );
+    return get_collections_html($offset, $limit, $term_ids, $load_more, $container_class, $button_class);
 }
-add_shortcode( 'get_collections', 'get_collections_shortcode' );
-add_shortcode( 'collections', 'get_collections_shortcode' );
+add_shortcode('get_collections', 'get_collections_shortcode');
+add_shortcode('collections', 'get_collections_shortcode');
 
 /**
  * Shortcode to display projects by calling get_project_html()
@@ -868,81 +901,83 @@ add_shortcode( 'collections', 'get_collections_shortcode' );
  * [projects term_ids="commercial" limit="8"]
  * [projects term_ids="12,15" limit="8" load_more="true"]
  */
-function get_projects_shortcode( $atts ) {
+function get_projects_shortcode($atts)
+{
     $atts = shortcode_atts(
         array(
-            'offset'          => 0,
-            'limit'           => 12,
-            'term_ids'        => null,
-            'load_more'       => false,
+            'offset' => 0,
+            'limit' => 12,
+            'term_ids' => null,
+            'load_more' => false,
             'container_class' => 'project-list-container no-fliter',
         ),
         $atts,
         'get_projects'
     );
 
-    $offset = intval( $atts['offset'] );
-    $limit  = intval( $atts['limit'] );
-    if ( $limit === 0 ) {
+    $offset = intval($atts['offset']);
+    $limit = intval($atts['limit']);
+    if ($limit === 0) {
         $limit = 12;
     }
 
     // Process term_ids (support comma-separated IDs or slugs, converting to array of int)
     $term_ids = null;
-    $raw_term = ! empty( $atts['term_ids'] ) ? $atts['term_ids'] : ( isset( $atts['term_id'] ) ? $atts['term_id'] : ( isset( $atts['category'] ) ? $atts['category'] : '' ) );
-    if ( ! empty( $raw_term ) ) {
-        $raw_ids = array_map( 'trim', explode( ',', (string) $raw_term ) );
+    $raw_term = !empty($atts['term_ids']) ? $atts['term_ids'] : (isset($atts['term_id']) ? $atts['term_id'] : (isset($atts['category']) ? $atts['category'] : ''));
+    if (!empty($raw_term)) {
+        $raw_ids = array_map('trim', explode(',', (string) $raw_term));
         $parsed_ids = array();
-        foreach ( $raw_ids as $item ) {
-            if ( $item === '' ) {
+        foreach ($raw_ids as $item) {
+            if ($item === '') {
                 continue;
             }
-            if ( is_numeric( $item ) ) {
-                $parsed_ids[] = intval( $item );
+            if (is_numeric($item)) {
+                $parsed_ids[] = intval($item);
             } else {
-                $term_obj = get_term_by( 'slug', $item, 'project-category' );
-                if ( ! $term_obj ) {
-                    $term_obj = get_term_by( 'name', $item, 'project-category' );
+                $term_obj = get_term_by('slug', $item, 'project-category');
+                if (!$term_obj) {
+                    $term_obj = get_term_by('name', $item, 'project-category');
                 }
-                if ( $term_obj && ! is_wp_error( $term_obj ) ) {
-                    $parsed_ids[] = intval( $term_obj->term_id );
+                if ($term_obj && !is_wp_error($term_obj)) {
+                    $parsed_ids[] = intval($term_obj->term_id);
                 }
             }
         }
-        if ( ! empty( $parsed_ids ) ) {
+        if (!empty($parsed_ids)) {
             $term_ids = $parsed_ids;
         }
     }
 
     // Handle boolean for load_more
-    $load_more = filter_var( $atts['load_more'], FILTER_VALIDATE_BOOLEAN );
+    $load_more = filter_var($atts['load_more'], FILTER_VALIDATE_BOOLEAN);
 
     // Container class
-    $container_class = ! empty( $atts['container_class'] ) ? sanitize_text_field( $atts['container_class'] ) : 'project-list-container no-fliter';
+    $container_class = !empty($atts['container_class']) ? sanitize_text_field($atts['container_class']) : 'project-list-container no-fliter';
 
     // Enqueue load-more script if load_more is enabled
-    if ( $load_more ) {
-        if ( ! wp_script_is( 'load-more-project-js', 'enqueued' ) ) {
-            wp_enqueue_script( 'load-more-project-js', get_stylesheet_directory_uri() . '/assets/js/load-more-project.js', array( 'jquery' ), '1.0.0', true );
-            wp_localize_script( 'load-more-project-js', 'st_ajax_object', array(
-                'ajax_url' => admin_url( 'admin-ajax.php' ),
-            ) );
+    if ($load_more) {
+        if (!wp_script_is('load-more-project-js', 'enqueued')) {
+            wp_enqueue_script('load-more-project-js', get_stylesheet_directory_uri() . '/assets/js/load-more-project.js', array('jquery'), '1.0.0', true);
+            wp_localize_script('load-more-project-js', 'st_ajax_object', array(
+                'ajax_url' => admin_url('admin-ajax.php'),
+            ));
         }
     }
 
     // Call existing get_project_html() without modifying it
-    return get_project_html( $offset, $limit, $term_ids, $load_more, $container_class );
+    return get_project_html($offset, $limit, $term_ids, $load_more, $container_class);
 }
-add_shortcode( 'get_projects', 'get_projects_shortcode' );
-add_shortcode( 'projects', 'get_projects_shortcode' );
-add_shortcode( 'get_project', 'get_projects_shortcode' );
-add_shortcode( 'project', 'get_projects_shortcode' );
+add_shortcode('get_projects', 'get_projects_shortcode');
+add_shortcode('projects', 'get_projects_shortcode');
+add_shortcode('get_project', 'get_projects_shortcode');
+add_shortcode('project', 'get_projects_shortcode');
 
 
-add_action( 'phpmailer_init', 'debug_my_wp_mail', 999 );
-function debug_my_wp_mail( $phpmailer ) {
-    error_log( '--- email debug ---' );
-    error_log( 'To: ' . print_r( $phpmailer->getToAddresses(), true ) );
-    error_log( 'CC: ' . print_r( $phpmailer->getCcAddresses(), true ) );
-    error_log( 'BCC: ' . print_r( $phpmailer->getBccAddresses(), true ) );
+add_action('phpmailer_init', 'debug_my_wp_mail', 999);
+function debug_my_wp_mail($phpmailer)
+{
+    error_log('--- email debug ---');
+    error_log('To: ' . print_r($phpmailer->getToAddresses(), true));
+    error_log('CC: ' . print_r($phpmailer->getCcAddresses(), true));
+    error_log('BCC: ' . print_r($phpmailer->getBccAddresses(), true));
 }

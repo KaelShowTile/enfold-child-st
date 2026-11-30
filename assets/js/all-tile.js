@@ -1,4 +1,4 @@
-jQuery(document).ready(function($) {
+jQuery(document).ready(function ($) {
     'use strict';
 
     if (typeof all_tile_data === 'undefined') {
@@ -38,15 +38,15 @@ jQuery(document).ready(function($) {
         return normalizeText(str);
     }
 
-    filterGroups.forEach(function(group) {
+    filterGroups.forEach(function (group) {
         if (!group || !Array.isArray(group.options)) {
             return;
         }
-        group.options.forEach(function(opt) {
+        group.options.forEach(function (opt) {
             var isSize = (opt.field === 'tile_size');
             var normVals = [];
             if (Array.isArray(opt.values)) {
-                opt.values.forEach(function(rawVal) {
+                opt.values.forEach(function (rawVal) {
                     var nv = isSize ? normalizeSize(rawVal) : normalizeText(rawVal);
                     if (nv !== '') {
                         normVals.push(nv);
@@ -77,37 +77,37 @@ jQuery(document).ready(function($) {
 
     // IndexedDB helpers (avoids 5MB localStorage quota limit as tile catalog grows)
     function openFeedDB() {
-        return new Promise(function(resolve, reject) {
+        return new Promise(function (resolve, reject) {
             if (!window.indexedDB) {
                 reject(new Error('IndexedDB unavailable'));
                 return;
             }
             var req = window.indexedDB.open(IDB_NAME, 1);
-            req.onupgradeneeded = function(e) {
+            req.onupgradeneeded = function (e) {
                 var db = e.target.result;
                 if (!db.objectStoreNames.contains(IDB_STORE)) {
                     db.createObjectStore(IDB_STORE);
                 }
             };
-            req.onsuccess = function(e) {
+            req.onsuccess = function (e) {
                 resolve(e.target.result);
             };
-            req.onerror = function(e) {
+            req.onerror = function (e) {
                 reject(e.target.error || new Error('IndexedDB open error'));
             };
         });
     }
 
     function readFeedFromIDB() {
-        return openFeedDB().then(function(db) {
-            return new Promise(function(resolve, reject) {
+        return openFeedDB().then(function (db) {
+            return new Promise(function (resolve, reject) {
                 var tx = db.transaction(IDB_STORE, 'readonly');
                 var store = tx.objectStore(IDB_STORE);
                 var req = store.get(IDB_KEY);
-                req.onsuccess = function() {
+                req.onsuccess = function () {
                     resolve(req.result || null);
                 };
-                req.onerror = function() {
+                req.onerror = function () {
                     reject(req.error);
                 };
             });
@@ -115,15 +115,15 @@ jQuery(document).ready(function($) {
     }
 
     function writeFeedToIDB(version, data) {
-        return openFeedDB().then(function(db) {
-            return new Promise(function(resolve) {
+        return openFeedDB().then(function (db) {
+            return new Promise(function (resolve) {
                 var tx = db.transaction(IDB_STORE, 'readwrite');
                 var store = tx.objectStore(IDB_STORE);
                 store.put({ version: version, data: data }, IDB_KEY);
-                tx.oncomplete = function() { resolve(); };
-                tx.onerror = function() { resolve(); };
+                tx.oncomplete = function () { resolve(); };
+                tx.onerror = function () { resolve(); };
             });
-        }).catch(function() {
+        }).catch(function () {
             // Silently ignore IndexedDB write errors (e.g. private browsing)
         });
     }
@@ -133,8 +133,8 @@ jQuery(document).ready(function($) {
         if (!Array.isArray(rawTiles)) {
             return [];
         }
-        return rawTiles.map(function(tile) {
-            var finishes = Array.isArray(tile.f) ? tile.f.map(function(f) {
+        return rawTiles.map(function (tile) {
+            var finishes = Array.isArray(tile.f) ? tile.f.map(function (f) {
                 var sizes = Array.isArray(f.sz) ? f.sz : [];
                 return {
                     fn: f.fn || '',
@@ -162,7 +162,7 @@ jQuery(document).ready(function($) {
                 _col: normalizeText(tile.col || ''),
                 _app: normalizeText(tile.app || '')
             };
-        }).sort(function(a, b) {
+        }).sort(function (a, b) {
             return a.t.localeCompare(b.t, undefined, { sensitivity: 'base', numeric: true });
         });
     }
@@ -171,7 +171,7 @@ jQuery(document).ready(function($) {
         var targetVersion = String(all_tile_data.feed_version || '1');
 
         readFeedFromIDB()
-            .then(function(cached) {
+            .then(function (cached) {
                 if (cached && cached.version === targetVersion && Array.isArray(cached.data)) {
                     tilesData = prepareTilesData(cached.data);
                     initializePage();
@@ -179,25 +179,25 @@ jQuery(document).ready(function($) {
                 }
                 return fetchTilesFeed(targetVersion);
             })
-            .catch(function() {
+            .catch(function () {
                 return fetchTilesFeed(targetVersion);
             });
     }
 
     function fetchTilesFeed(targetVersion) {
         return fetch(all_tile_data.feed_url)
-            .then(function(response) {
+            .then(function (response) {
                 if (!response.ok) {
                     throw new Error('HTTP ' + response.status);
                 }
                 return response.json();
             })
-            .then(function(json) {
+            .then(function (json) {
                 tilesData = prepareTilesData(json);
                 writeFeedToIDB(targetVersion, json);
                 initializePage();
             })
-            .catch(function(err) {
+            .catch(function (err) {
                 console.error('Error loading tiles feed:', err);
                 $('#all-tiles-list').html('<div class="all-tiles-empty-message">Failed to load tiles. Please refresh the page.</div>');
             });
@@ -206,7 +206,7 @@ jQuery(document).ready(function($) {
     // Group an array of option keys by field name
     function groupOptionsByField(keys) {
         var grouped = {};
-        keys.forEach(function(key) {
+        keys.forEach(function (key) {
             var opt = filterOptionsMap[key];
             if (!opt) {
                 return;
@@ -302,10 +302,10 @@ jQuery(document).ready(function($) {
         // Build Finish | Size dropdown options
         var optionsHtml = '';
         if (tile.f && tile.f.length > 0) {
-            tile.f.forEach(function(fin) {
+            tile.f.forEach(function (fin) {
                 var finThumb = fin.img || thumbUrl;
                 if (fin.sz && fin.sz.length > 0) {
-                    fin.sz.forEach(function(szName) {
+                    fin.sz.forEach(function (szName) {
                         var uniqueVal = tile.t + ' - ' + fin.fn + ' - ' + szName + ' - ' + fin.c;
                         var prodName = tile.t + ' - ' + fin.fn + ' - ' + szName;
                         optionsHtml += '<option'
@@ -356,7 +356,7 @@ jQuery(document).ready(function($) {
             return;
         }
 
-        activeOptionKeys.forEach(function(key) {
+        activeOptionKeys.forEach(function (key) {
             var opt = filterOptionsMap[key];
             if (!opt) {
                 return;
@@ -374,7 +374,7 @@ jQuery(document).ready(function($) {
 
     function syncFilterSelectionClasses() {
         $('.tile-filter-option').removeClass('selected');
-        activeOptionKeys.forEach(function(key) {
+        activeOptionKeys.forEach(function (key) {
             $('.tile-filter-option[data-option-key="' + key + '"]').addClass('selected');
         });
     }
@@ -385,27 +385,27 @@ jQuery(document).ready(function($) {
 
         // Pre-filter tiles for each group excluding that group's own active selections
         var poolByField = {};
-        filterGroups.forEach(function(group) {
+        filterGroups.forEach(function (group) {
             var field = group.field;
             if (poolByField[field]) {
                 return;
             }
             var otherGroups = {};
             var hasOther = false;
-            Object.keys(activeByField).forEach(function(f) {
+            Object.keys(activeByField).forEach(function (f) {
                 if (f !== field) {
                     otherGroups[f] = activeByField[f];
                     hasOther = true;
                 }
             });
             poolByField[field] = hasOther
-                ? tilesData.filter(function(tile) { return tileMatchesGroupedFilters(tile, otherGroups); })
+                ? tilesData.filter(function (tile) { return tileMatchesGroupedFilters(tile, otherGroups); })
                 : tilesData;
         });
 
         // Calculate counts once per unique option key
         var countByKey = {};
-        Object.keys(filterOptionsMap).forEach(function(key) {
+        Object.keys(filterOptionsMap).forEach(function (key) {
             var opt = filterOptionsMap[key];
             var pool = poolByField[opt.field] || tilesData;
             var singleGroup = {};
@@ -420,13 +420,13 @@ jQuery(document).ready(function($) {
         });
 
         // Update both desktop and mobile filter option labels
-        $('.tile-filter-option').each(function() {
+        $('.tile-filter-option').each(function () {
             var $el = $(this);
             var key = $el.data('option-key');
             var baseName = $el.data('option-name');
             var count = countByKey[key] !== undefined ? countByKey[key] : 0;
 
-            $el.html('&nbsp;&nbsp;' + escapeHtml(baseName) + ' (' + count + ')');
+            $el.html(escapeHtml(baseName) + ' (' + count + ')');
             if (count > 0) {
                 $el.removeClass('no-collection');
             } else {
@@ -469,7 +469,7 @@ jQuery(document).ready(function($) {
         var hasAnyFilter = Object.keys(activeByField).length > 0;
 
         filteredTiles = hasAnyFilter
-            ? tilesData.filter(function(tile) { return tileMatchesGroupedFilters(tile, activeByField); })
+            ? tilesData.filter(function (tile) { return tileMatchesGroupedFilters(tile, activeByField); })
             : tilesData;
 
         var targetCount = initialCount ? Math.max(PAGE_SIZE, initialCount) : PAGE_SIZE;
@@ -517,7 +517,7 @@ jQuery(document).ready(function($) {
             if (savedRaw) {
                 var saved = JSON.parse(savedRaw);
                 if (Array.isArray(saved.activeKeys)) {
-                    activeOptionKeys = saved.activeKeys.filter(function(k) {
+                    activeOptionKeys = saved.activeKeys.filter(function (k) {
                         return !!filterOptionsMap[k];
                     });
                 }
@@ -533,7 +533,7 @@ jQuery(document).ready(function($) {
     }
 
     // Event: Click on any filter option (desktop or mobile) to select/deselect
-    $(document).on('click', '.tile-filter-option', function() {
+    $(document).on('click', '.tile-filter-option', function () {
         var key = $(this).data('option-key');
         if (!filterOptionsMap[key]) {
             return;
@@ -548,7 +548,7 @@ jQuery(document).ready(function($) {
     });
 
     // Event: Click on an active filter pill (or its delete icon) to remove
-    $('#all-tiles-active-filters').on('click', '.active-cat', function(e) {
+    $('#all-tiles-active-filters').on('click', '.active-cat', function (e) {
         e.preventDefault();
         if ($(this).hasClass('clear-all-filters')) {
             activeOptionKeys = [];
@@ -564,17 +564,17 @@ jQuery(document).ready(function($) {
     });
 
     // Event: Load More Tiles button
-    $(document).on('click', '.load-more-tiles-btn', function(e) {
+    $(document).on('click', '.load-more-tiles-btn', function (e) {
         e.preventDefault();
         var $btn = $(this);
         $btn.prop('disabled', true).text('Loading...');
-        setTimeout(function() {
+        setTimeout(function () {
             loadMoreTiles();
         }, 60);
     });
 
     // Event: Add to Basket (matches single-collection.js behavior identically)
-    $(document).on('click', '.all-tiles-list .add-tile-to-basket', function(e) {
+    $(document).on('click', '.all-tiles-list .add-tile-to-basket', function (e) {
         e.preventDefault();
 
         var $cardDetail = $(this).closest('.tile-card-detail');
@@ -597,7 +597,7 @@ jQuery(document).ready(function($) {
 
         if (productUnqueName) {
             var basketItems = JSON.parse(localStorage.getItem('idea-basket-items')) || [];
-            var existingItem = basketItems.find(function(item) {
+            var existingItem = basketItems.find(function (item) {
                 return item.UnqueName === productUnqueName;
             });
 
@@ -632,10 +632,10 @@ jQuery(document).ready(function($) {
         messageEl.style.backgroundColor = (type === 'success') ? '#28a745' : '#17a2b8';
 
         document.body.appendChild(messageEl);
-        setTimeout(function() { messageEl.style.opacity = '1'; }, 100);
-        setTimeout(function() {
+        setTimeout(function () { messageEl.style.opacity = '1'; }, 100);
+        setTimeout(function () {
             messageEl.style.opacity = '0';
-            setTimeout(function() {
+            setTimeout(function () {
                 if (messageEl.parentNode) {
                     messageEl.parentNode.removeChild(messageEl);
                 }
