@@ -72,6 +72,8 @@ if (!function_exists('st_render_all_tiles_filters_html')) {
                 <div class="breadcrumbs tile-breadcrumbs"><?php echo do_shortcode('[av_breadcrumbs]'); ?></div>
             </div>
 
+            <h1 class="all-item-list-header">All Tiles</h1>
+
             <!-- Left Column: Filters -->
             <div
                 class="category-list flex_column av_one_fourth avia-builder-el-0 el_before_av_three_fourth avia-builder-el-first first flex_column_div">

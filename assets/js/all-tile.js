@@ -27,6 +27,28 @@ jQuery(document).ready(function ($) {
         return String(value).replace(/[\s\u00A0\u3000]+/g, '').toLowerCase();
     }
 
+    function normalizeWords(value) {
+        if (value === null || value === undefined) {
+            return '';
+        }
+        return String(value).replace(/[\s\u00A0\u3000]+/g, ' ').trim().toLowerCase();
+    }
+
+    function normalizeSegments(value) {
+        if (value === null || value === undefined) {
+            return [];
+        }
+        var parts = String(value).split(/[,/|;]+/);
+        var segments = [];
+        for (var i = 0; i < parts.length; i++) {
+            var seg = normalizeText(parts[i]);
+            if (seg !== '') {
+                segments.push(seg);
+            }
+        }
+        return segments;
+    }
+
     function normalizeSize(value) {
         if (value === null || value === undefined) {
             return '';
@@ -38,6 +60,10 @@ jQuery(document).ready(function ($) {
         return normalizeText(str);
     }
 
+    function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
     filterGroups.forEach(function (group) {
         if (!group || !Array.isArray(group.options)) {
             return;
@@ -45,11 +71,16 @@ jQuery(document).ready(function ($) {
         group.options.forEach(function (opt) {
             var isSize = (opt.field === 'tile_size');
             var normVals = [];
+            var wordRegexes = [];
             if (Array.isArray(opt.values)) {
                 opt.values.forEach(function (rawVal) {
                     var nv = isSize ? normalizeSize(rawVal) : normalizeText(rawVal);
                     if (nv !== '') {
                         normVals.push(nv);
+                    }
+                    var nw = normalizeWords(rawVal);
+                    if (nw !== '') {
+                        wordRegexes.push(new RegExp('(^|[^a-z0-9])' + escapeRegex(nw) + '($|[^a-z0-9])'));
                     }
                 });
             }
@@ -57,7 +88,8 @@ jQuery(document).ready(function ($) {
                 key: opt.key,
                 field: opt.field,
                 name: opt.name,
-                normValues: normVals
+                normValues: normVals,
+                wordRegexes: wordRegexes
             };
         });
     });
@@ -143,7 +175,9 @@ jQuery(document).ready(function ($) {
                     img: f.img || '',
                     sz: sizes,
                     _fn: normalizeText(f.fn || ''),
+                    _fn_seg: normalizeSegments(f.fn || ''),
                     _sr: normalizeText(f.sr || ''),
+                    _sr_seg: normalizeSegments(f.sr || ''),
                     _sz: sizes.map(normalizeSize)
                 };
             }) : [];
@@ -157,10 +191,15 @@ jQuery(document).ready(function ($) {
                 v360: tile.v360 ? 1 : 0,
                 f: finishes,
                 _d: normalizeText(tile.d || ''),
+                _d_w: normalizeWords(tile.d || ''),
                 _th: normalizeText(tile.th || ''),
+                _th_w: normalizeWords(tile.th || ''),
                 _m: normalizeText(tile.m || ''),
+                _m_w: normalizeWords(tile.m || ''),
                 _col: normalizeText(tile.col || ''),
-                _app: normalizeText(tile.app || '')
+                _col_seg: normalizeSegments(tile.col || ''),
+                _app: normalizeText(tile.app || ''),
+                _app_w: normalizeWords(tile.app || '')
             };
         }).sort(function (a, b) {
             return a.t.localeCompare(b.t, undefined, { sensitivity: 'base', numeric: true });
@@ -219,16 +258,75 @@ jQuery(document).ready(function ($) {
         return grouped;
     }
 
-    // Substring contains check: true if target string contains ANY normalized value of ANY selected option in group (OR within group)
-    function matchesOptionGroup(normalizedTarget, optionsInGroup) {
-        if (!normalizedTarget) {
+    // Exact match on full normalized value or any delimited segment (prevents e.g. "tan" matching "tanzanite", "natural" matching "natural white")
+    function matchesExactSegmentGroup(targetSegments, wholeNorm, optionsInGroup) {
+        if (!wholeNorm) {
             return false;
         }
         for (var i = 0; i < optionsInGroup.length; i++) {
             var vals = optionsInGroup[i].normValues;
             for (var j = 0; j < vals.length; j++) {
-                if (vals[j] !== '' && normalizedTarget.indexOf(vals[j]) !== -1) {
+                var v = vals[j];
+                if (v === '') {
+                    continue;
+                }
+                if (wholeNorm === v) {
                     return true;
+                }
+                for (var k = 0; k < targetSegments.length; k++) {
+                    if (targetSegments[k] === v) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    // Word/number-boundary contains match (prevents e.g. "8mm" matching "18mm" or "tan" matching "tanzanite", while allowing "Wall Tile" in "Wall Tile / Floor Tile")
+    function matchesWordBoundaryGroup(targetWords, wholeNorm, optionsInGroup) {
+        if (!wholeNorm) {
+            return false;
+        }
+        for (var i = 0; i < optionsInGroup.length; i++) {
+            var opt = optionsInGroup[i];
+            for (var j = 0; j < opt.normValues.length; j++) {
+                if (opt.normValues[j] !== '' && wholeNorm === opt.normValues[j]) {
+                    return true;
+                }
+            }
+            for (var r = 0; r < opt.wordRegexes.length; r++) {
+                if (opt.wordRegexes[r].test(targetWords)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // Digit-boundary-safe contains match for sizes (allows "600x600" in "600x600x20mm" or "Sheet 600x600", prevents "300x600" matching "1300x600" or "300x6000")
+    function matchesSizeOptionGroup(normalizedSize, optionsInGroup) {
+        if (!normalizedSize) {
+            return false;
+        }
+        for (var i = 0; i < optionsInGroup.length; i++) {
+            var vals = optionsInGroup[i].normValues;
+            for (var j = 0; j < vals.length; j++) {
+                var v = vals[j];
+                if (v === '') {
+                    continue;
+                }
+                var startsWithDigit = /^[0-9]/.test(v);
+                var endsWithDigit = /[0-9]$/.test(v);
+                var pos = normalizedSize.indexOf(v);
+                while (pos !== -1) {
+                    var beforeOk = !startsWithDigit || pos === 0 || !/[0-9]/.test(normalizedSize.charAt(pos - 1));
+                    var afterPos = pos + v.length;
+                    var afterOk = !endsWithDigit || afterPos === normalizedSize.length || !/[0-9]/.test(normalizedSize.charAt(afterPos));
+                    if (beforeOk && afterOk) {
+                        return true;
+                    }
+                    pos = normalizedSize.indexOf(v, pos + 1);
                 }
             }
         }
@@ -240,19 +338,19 @@ jQuery(document).ready(function ($) {
     // - AND across different filter groups
     // - Method B for repeater fields (finish_name, tile_slip_rate, tile_size): at least one tile_finish row satisfies all active finish-level groups simultaneously
     function tileMatchesGroupedFilters(tile, activeByField) {
-        if (activeByField.tile_design && !matchesOptionGroup(tile._d, activeByField.tile_design)) {
+        if (activeByField.tile_design && !matchesWordBoundaryGroup(tile._d_w, tile._d, activeByField.tile_design)) {
             return false;
         }
-        if (activeByField.tile_thickness && !matchesOptionGroup(tile._th, activeByField.tile_thickness)) {
+        if (activeByField.tile_thickness && !matchesWordBoundaryGroup(tile._th_w, tile._th, activeByField.tile_thickness)) {
             return false;
         }
-        if (activeByField.tile_material && !matchesOptionGroup(tile._m, activeByField.tile_material)) {
+        if (activeByField.tile_material && !matchesWordBoundaryGroup(tile._m_w, tile._m, activeByField.tile_material)) {
             return false;
         }
-        if (activeByField.tile_color && !matchesOptionGroup(tile._col, activeByField.tile_color)) {
+        if (activeByField.tile_color && !matchesExactSegmentGroup(tile._col_seg, tile._col, activeByField.tile_color)) {
             return false;
         }
-        if (activeByField.tile_application && !matchesOptionGroup(tile._app, activeByField.tile_application)) {
+        if (activeByField.tile_application && !matchesWordBoundaryGroup(tile._app_w, tile._app, activeByField.tile_application)) {
             return false;
         }
 
@@ -264,16 +362,16 @@ jQuery(document).ready(function ($) {
             var matchedAnyFinishRow = false;
             for (var i = 0; i < tile.f.length; i++) {
                 var row = tile.f[i];
-                if (activeByField.finish_name && !matchesOptionGroup(row._fn, activeByField.finish_name)) {
+                if (activeByField.finish_name && !matchesExactSegmentGroup(row._fn_seg, row._fn, activeByField.finish_name)) {
                     continue;
                 }
-                if (activeByField.tile_slip_rate && !matchesOptionGroup(row._sr, activeByField.tile_slip_rate)) {
+                if (activeByField.tile_slip_rate && !matchesExactSegmentGroup(row._sr_seg, row._sr, activeByField.tile_slip_rate)) {
                     continue;
                 }
                 if (activeByField.tile_size) {
                     var sizeMatched = false;
                     for (var s = 0; s < row._sz.length; s++) {
-                        if (matchesOptionGroup(row._sz[s], activeByField.tile_size)) {
+                        if (matchesSizeOptionGroup(row._sz[s], activeByField.tile_size)) {
                             sizeMatched = true;
                             break;
                         }

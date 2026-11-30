@@ -12,21 +12,22 @@ html {
 h1 {
     padding: 10px 0 0;
     font-size: 3.5rem;
-    font-weight: 600;
-    font-family: "Crimson Text", serif;
+    font-weight: 500;
+    font-family: "Castoro", serif;
 }
 
 h2 {
-    font-weight: 600;
+    font-weight: 500;
     font-size: 1.8rem;
-    font-family: "Crimson Text", serif;
+    font-family: "Castoro", serif;
 }
 
 h3,
 h4,
 h5,
 h6 {
-    font-family: "Crimson Text", serif;
+    font-family: "Castoro", serif;
+    font-weight: 500;
 }
 
 ul {
@@ -111,6 +112,14 @@ span.trade-mark {
     text-align: center;
     font-size: 3rem;
     margin-top: 40px;
+}
+
+.all-item-list-header {
+    text-align: center;
+    display: inline-block;
+    width: 100%;
+    margin: -35px 0 35px;
+    padding-top: 0;
 }
 
 .item-title {
@@ -1506,6 +1515,11 @@ span.trade-mark {
     text-transform: capitalize;
 }
 
+.template-page.av-main-all-collection,
+.template-page.av-main-all-tile {
+    padding-top: 15px;
+}
+
 
 /* Home */
 .st-mute-btn {
@@ -2224,7 +2238,25 @@ svg.swiper-navigation-icon {
         max-width: 90%;
     }
 
+    .responsive #top .full-width-breadcrumbs-container.container {
+        max-width: 100%;
+        padding: 0;
+        margin: auto 0;
+    }
+
+    .collection-list-container {
+        gap: 20px;
+    }
+
     .collection-list-container .collection-card {
+        width: calc((100% - 40px) / 3);
+    }
+
+    .all-tiles-list-container #all-tiles-list {
+        gap: 20px;
+    }
+
+    .collection-tiles-container.all-tiles-list-container #all-tiles-list .single-tile-card {
         width: calc((100% - 40px) / 3);
     }
 
@@ -2333,13 +2365,20 @@ svg.swiper-navigation-icon {
         height: calc(90vw - 20px);
     }
 
+    .full-width-breadcrumbs-container.float-breadcrumb.container .breadcrumbs.tile-breadcrumbs {
+        position: unset;
+    }
+
     .breadcrumbs {
-        float: left;
         opacity: 0.7;
     }
 
-    .full-width-breadcrumbs-container.float-breadcrumb.container .breadcrumbs.tile-breadcrumbs {
-        position: unset;
+    .responsive #top #wrap_all .full-width-breadcrumbs-container {
+        text-align: center;
+    }
+
+    .breadcrumbs.tile-breadcrumbs {
+        float: none;
     }
 
     /* Header */
@@ -2714,6 +2753,10 @@ svg.swiper-navigation-icon {
 
     .collection-list-container .collection-card h3 {
         font-size: 1rem;
+    }
+
+    .collection-tiles-container.all-tiles-list-container #all-tiles-list .single-tile-card {
+        width: calc((100% - 20px) / 2);
     }
 
     .project-list-container.no-fliter {
